@@ -64,7 +64,7 @@ struct HomeView: View {
         }
         }
         .tint(plum)
-        .overlay { if !seenGuide { welcome } }
+        .overlay { if !seenGuide { welcome.tint(plum) } }
     }
 
     /// הדרכה בפתיחה הראשונה: פתק אחד מעל מסך הבית.
