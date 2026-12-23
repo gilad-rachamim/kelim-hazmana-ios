@@ -4,7 +4,7 @@ import UserNotifications
 private let plum = Color(red: 0.357, green: 0.07, blue: 0.278)
 private let cream = Color(red: 0.984, green: 0.945, blue: 0.969)
 
-struct ToolPage: Identifiable {
+struct ToolPage: Identifiable, Hashable {
     let id: String
     var url: URL { URL(string: "https://hakelim.com/kelim/eruim/\(id)/")! }
 }
@@ -13,7 +13,8 @@ struct ToolPage: Identifiable {
 struct HomeView: View {
     @AppStorage("eventName") private var name = ""
     @AppStorage("eventTime") private var time = 0.0
-    @State private var page: ToolPage?
+    @State private var path: [ToolPage] = []
+    @AppStorage("seenGuide") private var seenGuide = false
 
     private var date: Binding<Date> {
         Binding(get: { time == 0 ? Date() : Date(timeIntervalSince1970: time) },
@@ -27,6 +28,7 @@ struct HomeView: View {
     }
 
     var body: some View {
+        NavigationStack(path: $path) {
         ScrollView {
             VStack(spacing: 16) {
                 VStack(spacing: 6) {
@@ -53,11 +55,38 @@ struct HomeView: View {
         }
         .background(cream.ignoresSafeArea())
         .preferredColorScheme(.light)
-        .fullScreenCover(item: $page) { p in ToolScreen(page: p) { page = nil } }
+        .navigationDestination(for: ToolPage.self) { p in ToolScreen(page: p) { path = [] } }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { seenGuide = false } label: { Image(systemName: "questionmark.circle") }
+                    .accessibilityLabel("איך זה עובד")
+            }
+        }
+        }
+        .tint(plum)
+        .overlay { if !seenGuide { welcome } }
+    }
+
+    /// הדרכה בפתיחה הראשונה: פתק אחד מעל מסך הבית.
+    private var welcome: some View {
+        ZStack {
+            Color.black.opacity(0.55).ignoresSafeArea()
+            VStack(spacing: 14) {
+                Text("ברוכים הבאים 🎉").font(.title.bold())
+                Text("בוחרים תאריך ורואים כמה ימים נשארו. אחר כך מעצבים הזמנה ועוקבים מי מגיע.")
+                Text("כשתבחרו תאריך, האייפון ישאל אם להרשות תזכורת שבוע לפני השמחה.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                Button { seenGuide = true } label: { Text("יאללה").bold().frame(maxWidth: .infinity, minHeight: 44) }
+                    .buttonStyle(.borderedProminent)
+                Button("דלג") { seenGuide = true }
+            }
+            .multilineTextAlignment(.center).padding(24)
+            .background(cream, in: RoundedRectangle(cornerRadius: 24)).padding(30)
+        }
     }
 
     private func step(_ number: String, _ title: String, _ detail: String, _ id: String) -> some View {
-        Button { page = ToolPage(id: id) } label: {
+        Button { path.append(ToolPage(id: id)) } label: {
             HStack(spacing: 14) {
                 Text(number).font(.title2.bold()).foregroundStyle(.white)
                     .frame(width: 46, height: 46).background(plum, in: Circle())
@@ -97,14 +126,9 @@ struct ToolScreen: View {
     @State private var bridge = HazmanaBridge()
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Button(action: close) { Label("חזרה", systemImage: "chevron.backward").font(.headline) }
-                Spacer()
-            }
-            .foregroundStyle(.white).padding(12).background(plum.ignoresSafeArea(edges: .top))
-            WebShell(start: page.url, coordinator: bridge, script: HazmanaBridge.script, resolve: HazmanaBridge.resolve)
-        }
-        .onAppear { bridge.goHome = close }
+        WebShell(start: page.url, coordinator: bridge, script: HazmanaBridge.script, resolve: HazmanaBridge.resolve)
+            .navigationTitle(page.id == "hazmana" ? "ההזמנה" : "המוזמנים")
+            .navigationBarTitleDisplayMode(.inline)
+            .onAppear { bridge.goHome = close }
     }
 }
