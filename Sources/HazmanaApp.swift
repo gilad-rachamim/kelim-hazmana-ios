@@ -5,27 +5,20 @@ import ContactsUI
 
 @main
 struct HazmanaApp: App {
-    private let bridge = HazmanaBridge()
-
     var body: some Scene {
         WindowGroup {
-            ZStack {
-                Color(red: 0.357, green: 0.07, blue: 0.278).ignoresSafeArea()
-                WebShell(start: HazmanaBridge.home, coordinator: bridge, script: HazmanaBridge.script,
-                         resolve: HazmanaBridge.resolve)
-            }
+            HomeView().environment(\.layoutDirection, .rightToLeft).environment(\.locale, Locale(identifier: "he_IL"))
         }
     }
 }
 
 /// חי מ-hakelim.com כשיש רשת, ארוז (app://) כשאין. דף הבית תמיד ארוז.
 final class HazmanaBridge: ShellCoordinator, CNContactPickerDelegate {
-    static let home = URL(string: "app://localhost/app-home/index.html")!
-    private static let inApp = ["/app-home/", "/kelim/eruim/hazmana/", "/kelim/eruim/ishurim/"]
+    var goHome: () -> Void = {}
+    private static let inApp = ["/kelim/eruim/hazmana/", "/kelim/eruim/ishurim/"]
 
     static func resolve(_ path: String) -> String {
-        let p = String(path.drop(while: { $0 == "/" }))
-        return p.hasPrefix("app-home/") ? p : "site/" + p
+        "site/" + String(path.drop(while: { $0 == "/" }))
     }
 
     static var script: String {
@@ -54,7 +47,7 @@ final class HazmanaBridge: ShellCoordinator, CNContactPickerDelegate {
         if isSite(url) {
             if url.path == "/app-home" || url.path == "/app-home/" {
                 decisionHandler(.cancel)
-                webView.load(URLRequest(url: Self.home))
+                goHome()
                 return
             }
             if Self.inApp.contains(where: { (url.path + "/").hasPrefix($0) }) { return decisionHandler(.allow) }

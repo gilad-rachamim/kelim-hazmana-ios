@@ -1,0 +1,110 @@
+import SwiftUI
+import UserNotifications
+
+private let plum = Color(red: 0.357, green: 0.07, blue: 0.278)
+private let cream = Color(red: 0.984, green: 0.945, blue: 0.969)
+
+struct ToolPage: Identifiable {
+    let id: String
+    var url: URL { URL(string: "https://hakelim.com/kelim/eruim/\(id)/")! }
+}
+
+/// מסך הבית: ספירה לאחור לשמחה, ושני שלבים – מעצבים, ואז עוקבים מי בא.
+struct HomeView: View {
+    @AppStorage("eventName") private var name = ""
+    @AppStorage("eventTime") private var time = 0.0
+    @State private var page: ToolPage?
+
+    private var date: Binding<Date> {
+        Binding(get: { time == 0 ? Date() : Date(timeIntervalSince1970: time) },
+                set: { time = $0.timeIntervalSince1970; remind($0) })
+    }
+    private var daysLeft: Int? {
+        guard time > 0 else { return nil }
+        let cal = Calendar.current
+        return cal.dateComponents([.day], from: cal.startOfDay(for: Date()),
+                                  to: cal.startOfDay(for: Date(timeIntervalSince1970: time))).day
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                VStack(spacing: 6) {
+                    if let n = daysLeft, n >= 0 {
+                        Text(n == 0 ? "היום!" : "\(n)").font(.system(size: 76, weight: .heavy, design: .serif))
+                        Text(n == 0 ? "מזל טוב" : "ימים לשמחה").font(.title3)
+                    } else {
+                        Text("💌").font(.system(size: 60))
+                        Text("מתי השמחה?").font(.title2.bold())
+                    }
+                    TextField("של מי השמחה?", text: $name).multilineTextAlignment(.center).font(.headline)
+                    DatePicker("תאריך", selection: date, displayedComponents: .date).labelsHidden()
+                        .colorScheme(.dark)
+                }
+                .foregroundStyle(.white).frame(maxWidth: .infinity).padding(24)
+                .background(plum, in: RoundedRectangle(cornerRadius: 28))
+
+                step("1", "מעצבים הזמנה", "8 עיצובים, שמירה ושיתוף", "hazmana")
+                step("2", "רואים מי בא", "קישור לאורחים ורשימת מוזמנים", "ishurim")
+                Text("בחינם, בלי הגבלה, בלי הרשמה, בלי פרסומות. מיזם חסד, בלי כוונת רווח.")
+                    .font(.footnote).multilineTextAlignment(.center).foregroundStyle(plum)
+            }
+            .padding(18)
+        }
+        .background(cream.ignoresSafeArea())
+        .preferredColorScheme(.light)
+        .fullScreenCover(item: $page) { p in ToolScreen(page: p) { page = nil } }
+    }
+
+    private func step(_ number: String, _ title: String, _ detail: String, _ id: String) -> some View {
+        Button { page = ToolPage(id: id) } label: {
+            HStack(spacing: 14) {
+                Text(number).font(.title2.bold()).foregroundStyle(.white)
+                    .frame(width: 46, height: 46).background(plum, in: Circle())
+                VStack(alignment: .leading) {
+                    Text(title).font(.title3.bold())
+                    Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.forward")
+            }
+            .foregroundStyle(plum).padding(18)
+            .background(.white, in: RoundedRectangle(cornerRadius: 22))
+        }
+    }
+
+    /// תזכורת שבוע לפני השמחה: לשלוח שוב למי שעוד לא ענה.
+    private func remind(_ day: Date) {
+        let center = UNUserNotificationCenter.current()
+        center.requestAuthorization(options: [.alert, .sound]) { ok, _ in
+            center.removeAllPendingNotificationRequests()
+            guard ok, let before = Calendar.current.date(byAdding: .day, value: -7, to: day), before > Date() else { return }
+            let c = UNMutableNotificationContent()
+            c.title = "שבוע לשמחה"
+            c.body = "זה הזמן לשלוח שוב למי שעוד לא אישר הגעה."
+            c.sound = .default
+            var at = Calendar.current.dateComponents([.year, .month, .day], from: before)
+            at.hour = 18
+            center.add(UNNotificationRequest(identifier: "week", content: c,
+                trigger: UNCalendarNotificationTrigger(dateMatching: at, repeats: false)))
+        }
+    }
+}
+
+struct ToolScreen: View {
+    let page: ToolPage
+    let close: () -> Void
+    @State private var bridge = HazmanaBridge()
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Button(action: close) { Label("חזרה", systemImage: "chevron.backward").font(.headline) }
+                Spacer()
+            }
+            .foregroundStyle(.white).padding(12).background(plum.ignoresSafeArea(edges: .top))
+            WebShell(start: page.url, coordinator: bridge, script: HazmanaBridge.script, resolve: HazmanaBridge.resolve)
+        }
+        .onAppear { bridge.goHome = close }
+    }
+}
