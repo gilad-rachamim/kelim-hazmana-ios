@@ -1,0 +1,104 @@
+/* כלים לאירועים ולשמחות (/kelim/eruim/): תוכנית האירוע, סידור הושבה, תקציב ומשימות. */
+.er-note{background:rgba(227,183,101,.1);border:1px solid var(--gold-soft);border-radius:12px;padding:.7rem .9rem;color:var(--parchment);margin:1rem 0;display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.er-two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media (max-width:420px){.er-two{grid-template-columns:1fr}}
+.er-hint{color:var(--muted);font-size:.92rem;margin:.2rem 0 .4rem}
+.er-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.45rem}
+.er-chips button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--parchment);border-radius:999px;padding:.35rem .75rem;font:inherit;font-size:.95rem;cursor:pointer}
+.er-chips button.on{background:rgba(227,183,101,.18);border-color:var(--gold);color:var(--cream)}
+.er-tools{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:1.2rem}
+.er-empty{color:var(--muted);text-align:center;padding:.8rem 0}
+.er-sec{margin-top:1.4rem}
+.er-sec h2{font-family:var(--serif);color:var(--cream);font-size:1.3rem;margin-bottom:.5rem}
+.er-sum{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin:1rem 0 .4rem}
+.er-sum span{border:1px solid var(--line);border-radius:999px;padding:.25rem .7rem;color:var(--parchment);font-size:.92rem}
+.er-sum b{color:var(--gold)}
+.er-item{border:1px solid var(--line);border-radius:14px;padding:.8rem .9rem;margin-bottom:.6rem;background:rgba(255,255,255,.03);color:var(--parchment)}
+.er-item .top{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+.er-item .top b{color:var(--cream);font-size:1.08rem}
+.er-item .top span{color:var(--muted);font-size:.9rem}
+.er-item p{margin:.3rem 0 0;white-space:pre-wrap}
+.er-item .lbl{color:var(--gold);font-size:.9rem}
+.er-item .warn{color:#e8b48c;font-size:.92rem}
+.er-item.soon{border-color:var(--gold-soft);background:rgba(227,183,101,.07)}
+.er-item.done{opacity:.7}
+.er-item .acts{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.55rem;align-items:center}
+.er-item .acts a,.er-item .acts button{font:inherit;font-size:.88rem;padding:.3rem .65rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--body);cursor:pointer;text-decoration:none}
+.er-item .acts a:hover,.er-item .acts button:hover{border-color:var(--gold-soft);color:var(--cream)}
+.er-item .acts input{width:6.5rem;font:inherit;font-size:.9rem;padding:.28rem .5rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--cream)}
+.er-bar{height:.45rem;border-radius:999px;background:rgba(255,255,255,.08);margin-top:.45rem;overflow:hidden}
+.er-bar i{display:block;height:100%;background:var(--cta)}
+/* לוח עליות: כרטיס לכל שבת */
+.er-week{border:1px solid var(--line);border-radius:14px;padding:.8rem .9rem;margin-bottom:.7rem;background:rgba(255,255,255,.03)}
+.er-week h3{font-family:var(--serif);color:var(--cream);font-size:1.12rem;margin:0 0 .5rem;display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.er-week h3 span{color:var(--muted);font-size:.9rem;font-family:inherit}
+.er-week .r{display:grid;grid-template-columns:7.5rem 1fr;gap:.5rem;align-items:center;margin:.3rem 0}
+.er-week .r label{color:var(--parchment);font-size:.95rem}
+.er-week select{font:inherit;font-size:.95rem;padding:.3rem .5rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--cream);width:100%}
+/* הדף להדפסה, שלושה סגנונות */
+.er-card{max-width:40rem;margin:1.2rem auto 0;border-radius:14px;padding:1.2rem 1.1rem;line-height:1.5;border:1px solid #d9cfb4;overflow-x:auto}
+.er-card h3{font-family:var(--serif);font-size:1.5rem;text-align:center;margin:0}
+.er-card .s2{text-align:center;font-size:.98rem;margin:.15rem 0 .7rem}
+.er-card table{width:100%;border-collapse:collapse;font-size:.95rem}
+.er-card th,.er-card td{border:1px solid;padding:.3rem .4rem;text-align:center;vertical-align:middle}
+.er-card th{font-weight:700}
+.er-card td.rl{font-weight:700;text-align:start;white-space:nowrap}
+.er-card .ft{text-align:center;font-size:.85rem;margin-top:.9rem}
+.er-card.t-lavan{background:#fff;color:#111}
+.er-card.t-lavan h3{color:#111}.er-card.t-lavan th,.er-card.t-lavan td{border-color:#999}.er-card.t-lavan th{background:#f1f1f1}.er-card.t-lavan .s2,.er-card.t-lavan .ft{color:#555}
+.er-card.t-zayit{background:#f4f6ec;color:#1f2a16;border-color:#9fae7d}
+.er-card.t-zayit h3{color:#3d5a1e}.er-card.t-zayit th,.er-card.t-zayit td{border-color:#9fae7d}.er-card.t-zayit th{background:#e3e9d2}.er-card.t-zayit .s2,.er-card.t-zayit .ft{color:#55603f}
+.er-card.t-klaf{background:#fbf3df;color:#2a2013;border-color:#c9b97d}
+.er-card.t-klaf h3{color:#6b4a12}.er-card.t-klaf th,.er-card.t-klaf td{border-color:#c9b97d}.er-card.t-klaf th{background:#f1e4c0}.er-card.t-klaf .s2,.er-card.t-klaf .ft{color:#6d5b3c}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff!important}
+  .topbar,.site-foot,.crumbs,.install-bar,.no-print{display:none!important}
+  .er-card{max-width:none;margin:0;border:0;font-size:12pt;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.k-form .res:empty{display:none}
+/* תוכנית האירוע: שורה לכל שלב */
+.er-row{display:grid;grid-template-columns:5.6rem 1fr;gap:.4rem .5rem;border:1px solid var(--line);border-radius:14px;padding:.6rem .7rem;margin-bottom:.5rem;background:rgba(255,255,255,.03)}
+.er-row input{font:inherit;font-size:.95rem;padding:.32rem .5rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--cream);width:100%;min-width:0}
+.er-row .who{grid-column:2}
+.er-row .acts{grid-column:1/-1;display:flex;gap:.35rem;justify-content:flex-end}
+.er-row .acts button,.er-mini{font:inherit;font-size:.85rem;padding:.25rem .6rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--body);cursor:pointer}
+.er-team{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:.35rem;margin-bottom:.4rem}
+.er-team input{font:inherit;font-size:.92rem;padding:.3rem .45rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--cream);min-width:0}
+@media (max-width:420px){.er-team{grid-template-columns:1fr 1fr}.er-team input:nth-child(3){grid-column:1/2}}
+/* סידור הושבה */
+.er-pick{position:sticky;top:0;z-index:5;background:var(--cta);color:var(--ink);font-weight:700;text-align:center;border-radius:12px;padding:.5rem .7rem;margin:.6rem 0}
+.er-chips2{display:flex;flex-wrap:wrap;gap:.35rem;min-height:2.2rem;padding:.3rem 0}
+.er-g{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--parchment);border-radius:999px;padding:.3rem .7rem;font:inherit;font-size:.93rem;cursor:pointer;user-select:none;-webkit-user-select:none}
+.er-g small{color:var(--muted);margin-inline-start:.25rem}
+.er-g.sel{background:var(--cta);border-color:var(--gold);color:var(--ink);font-weight:700}
+.er-g.sel small{color:var(--ink)}
+.er-tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.6rem}
+.er-t{border:1px solid var(--line);border-radius:14px;padding:.6rem .7rem;background:rgba(255,255,255,.03);cursor:pointer}
+.er-t.drop{border-color:var(--gold);background:rgba(227,183,101,.12)}
+.er-t.full{border-color:var(--gold-soft)}
+.er-t.over{border-color:#e8a07a;background:rgba(232,160,122,.08)}
+.er-t .hd{display:flex;justify-content:space-between;gap:.4rem;align-items:baseline}
+.er-t .hd b{color:var(--cream);font-family:var(--serif);font-size:1.08rem}
+.er-t .hd span{color:var(--muted);font-size:.9rem}
+.er-t .over-msg{color:#e8b48c;font-size:.88rem}
+.er-tadd{display:grid;grid-template-columns:1fr 6rem auto;gap:.4rem;align-items:end}
+.er-card .cols{columns:2;column-gap:1.4rem;font-size:.98rem}
+.er-card .cols div{break-inside:avoid;display:flex;justify-content:space-between;gap:.5rem;border-bottom:1px dotted;padding:.18rem 0}
+.er-card .cols div b{white-space:nowrap}
+.er-card h4{font-family:var(--serif);font-size:1.15rem;margin:1rem 0 .4rem;text-align:center}
+.er-card .tbls{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;font-size:.9rem}
+.er-card .tbls div{border:1px solid;border-radius:8px;padding:.35rem .45rem}
+.er-card .tbls b{display:block;text-align:center}
+@media (max-width:560px){.er-card .cols{columns:1}.er-card .tbls{grid-template-columns:1fr 1fr}}
+/* תקציב ומשימות */
+.er-task{display:flex;gap:.55rem;align-items:flex-start;padding:.45rem .2rem;border-bottom:1px solid var(--line);color:var(--parchment)}
+.er-task input[type=checkbox]{width:1.2rem;height:1.2rem;margin-top:.2rem;accent-color:var(--gold);flex:none}
+.er-task .tx{flex:1}
+.er-task.done .tx{text-decoration:line-through;opacity:.6}
+.er-task button{background:none;border:0;color:var(--muted);font-size:1.2rem;cursor:pointer;line-height:1}
+.er-phase{border:1px solid var(--line);border-radius:14px;padding:.7rem .8rem;margin-bottom:.6rem;background:rgba(255,255,255,.03)}
+.er-phase h3{font-family:var(--serif);color:var(--cream);font-size:1.1rem;margin:0 0 .2rem;display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.er-phase h3 span{color:var(--muted);font-size:.88rem;font-family:inherit}
+.er-phase.now{border-color:var(--gold);background:rgba(227,183,101,.07)}
+@media print{.er-card .cols{columns:2}.er-card .tbls{grid-template-columns:repeat(4,1fr)}}

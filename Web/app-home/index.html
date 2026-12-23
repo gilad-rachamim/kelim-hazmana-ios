@@ -1,0 +1,115 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>אישורי הגעה והזמנות</title>
+<link rel="stylesheet" href="hk-theme.css">
+<style>
+:root{--brand:#7a1a62;--brand-dk:#43082f;--tint:#fbf1f7}
+*{box-sizing:border-box}body{margin:0;padding:0 0 28px;overflow-x:hidden}main{padding:14px 14px 0;max-width:560px;margin:0 auto}
+h2{font-size:21px;margin:24px 2px 10px}a{text-decoration:none}
+.free{margin:0;border-radius:18px;padding:12px 14px;background:linear-gradient(100deg,#ffd23f,#ffb01f);color:#3a0b2e;font-weight:800;font-size:17px;text-align:center;line-height:1.4;box-shadow:0 4px 0 #d98f00}
+.free small{display:block;font-size:13.5px;font-weight:700}
+.stage{margin:16px 0 0;border-radius:26px;padding:22px 16px 18px;background:radial-gradient(circle at 50% 30%,#a32a82,#43082f 75%);text-align:center;position:relative;overflow:hidden}
+.stage i{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffd23f;animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.3)}}
+.card-inv{display:block;width:min(100%,270px);min-height:236px;margin:0 auto;border:0;border-radius:14px;padding:20px 14px;font-family:"Frank Ruhl UI",serif;cursor:pointer;background:var(--c-bg,#fffaf0);color:var(--c-ink,#4a3305);box-shadow:0 0 0 3px var(--c-bg,#fffaf0),0 0 0 6px var(--c-line,#c9a24a),0 18px 36px rgba(0,0,0,.45);transition:transform .35s,background .35s,color .35s;animation:rise .8s cubic-bezier(.2,1.4,.4,1) both,fl 5s ease-in-out 1s infinite}
+@keyframes rise{from{transform:translateY(90px) scale(.7);opacity:0}}
+@keyframes fl{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.card-inv.flip{transform:rotateY(90deg)}
+.card-inv span{display:block}.card-inv .bsd{font-size:12px;opacity:.75;text-align:right}
+.card-inv .l1{font-size:15px;margin-top:8px}.card-inv .big{font-size:28px;font-weight:900;margin:6px 0;line-height:1.2;color:var(--c-acc,#9a6c0c)}
+.card-inv .hr{height:2px;width:90px;margin:8px auto;background:var(--c-line,#c9a24a)}
+.card-inv .l2{font-size:14px}
+.dots{display:flex;justify-content:center;gap:2px;margin-top:14px}
+.dots button{width:36px;height:36px;border:0;background:none;padding:0;cursor:pointer}
+.dots button::after{content:"";display:block;margin:auto;width:20px;height:20px;border-radius:50%;background:var(--d);border:2px solid #fff;transition:transform .2s}
+.dots button[aria-pressed=true]::after{transform:scale(1.45);border-color:#ffd23f}
+.stage .hint{color:#fff;font-size:13.5px;margin:4px 0 0}
+.go{display:flex;align-items:center;gap:13px;margin-top:14px;padding:16px;border-radius:22px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.22);position:relative;overflow:hidden}
+.go:active,.tile:active{transform:translateY(3px);box-shadow:none}
+.go b{display:block;font-size:22px}.go small{display:block;font-size:14px;line-height:1.35}
+.go .ic{flex:0 0 58px;height:58px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:32px}
+.go1{background:linear-gradient(135deg,#f97316,#c2255c)}.go2{background:linear-gradient(135deg,#0d9488,#0b5563)}
+.go1::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);translate:110% 0;animation:shine 4s infinite}
+@keyframes shine{0%,60%{translate:110% 0}100%{translate:-110% 0}}
+#mine a{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:10px;color:var(--ink)}
+#mine .n{flex:0 0 60px;height:60px;border-radius:16px;background:var(--brand);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1.1}
+#mine .n strong{font-size:24px}#mine small{display:block;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:15px 6px 13px;border-radius:20px;background:#fff;border:2px solid var(--t);color:var(--ink);font-weight:800;font-size:16.5px;box-shadow:0 5px 0 var(--t);text-align:center}
+.tile span{font-size:34px;line-height:1.2}
+footer{margin-top:24px;font-size:13px;line-height:1.7;color:var(--mut);text-align:center}footer a{font-weight:700;text-decoration:underline}
+</style></head><body>
+<header class="hk-head">
+  <div class="logo" aria-hidden="true"><img src="logo.png" alt="" style="width:100%;height:100%;border-radius:14px"></div>
+  <div class="tx"><h1 class="ttl" style="margin:0;color:#fff">הזמנות ואישורי הגעה</h1><div class="tag">מעצבים, שולחים, ויודעים מי בא</div></div>
+  <a class="more" href="https://hakelim.com/kelim/">עוד כלים</a>
+</header>
+<main>
+  <p class="free">בחינם, בלי הגבלה, בלי הרשמה, בלי פרסומות<small>מיזם חסד, בלי כוונת רווח</small></p>
+  <section class="stage" aria-label="הצצה לעיצובים">
+    <i style="top:12%;right:9%"></i><i style="top:30%;left:7%;animation-delay:.8s"></i><i style="bottom:24%;right:5%;animation-delay:1.5s"></i><i style="top:7%;left:24%;animation-delay:2s"></i>
+    <button class="card-inv" id="inv" type="button" aria-label="לעיצוב הבא" aria-live="polite">
+      <span class="bsd">בס״ד</span><span class="l1">שמחים להזמינכם</span><span class="l2" id="iv-kind"></span><span class="big" id="iv-name"></span><span class="hr"></span><span class="l2" id="iv-line"></span>
+    </button>
+    <div class="dots" id="dots"></div>
+    <p class="hint">נוגעים בהזמנה ורואים עוד סגנון</p>
+  </section>
+  <a class="go go1" id="go-inv" href="https://hakelim.com/kelim/eruim/hazmana/"><span class="ic" aria-hidden="true">💌</span><span><b>לעצב הזמנה</b><small>8 עיצובים, עשרות נוסחים ופסוקים, שמירה ושיתוף</small></span></a>
+  <a class="go go2" href="https://hakelim.com/kelim/eruim/ishurim/"><span class="ic" aria-hidden="true">✅</span><span><b>מוזמנים ואישורי הגעה</b><small>קישור אישי לכל אורח ולוח מגיעים, אולי ולא</small></span></a>
+  <section id="mine" hidden><h2>האירועים שלי</h2><div id="mine-list"></div></section>
+  <h2>איזו שמחה חוגגים?</h2>
+  <div class="tiles" id="tiles"></div>
+  <footer><b>עזרה ומשוב:</b> <a href="https://wa.me/972584049049">ווטסאפ</a> · <a href="mailto:info@hakelim.com">מייל</a><br>עיצוב ההזמנה עובד גם בלי אינטרנט. אישורי הגעה דורשים חיבור: פרטי האירוע ותשובות האורחים נשמרים בשרת ונמחקים 30 יום אחרי האירוע. רשימת הטלפונים נשארת במכשיר בלבד.<br>
+  <a href="https://hakelim.com/kelim/pratiut/">מדיניות פרטיות</a> · מיזם הכלים של גילעד רחמים</footer>
+</main>
+<script>
+(function () {
+  var H = 'https://hakelim.com/kelim/eruim/';
+  var $ = function (i) { return document.getElementById(i); };
+  [['chatuna','חתונה','💍','#c2255c'],['bar-mitzva','בר מצווה','📜','#1d4ed8'],['bat-mitzva','בת מצווה','🌸','#a21caf'],['erusin','אירוסין','🥂','#b45309'],
+   ['china','חינה','🪔','#b91c1c'],['sheva-brachot','שבע ברכות','🍷','#7e22ce'],['yom-huledet','יום הולדת','🎂','#e8590c'],['chalake','חלאקה','✂️','#0f766e'],
+   ['sefer-torah','הכנסת ספר תורה','👑','#92700c'],['chanukat-bayit','חנוכת בית','🏡','#15803d']].forEach(function (k) {
+    var a = document.createElement('a'); a.className = 'tile'; a.href = H + 'hazmana/?k=' + k[0]; a.style.setProperty('--t', k[3]);
+    a.innerHTML = '<span aria-hidden="true">' + k[2] + '</span>' + k[1]; $('tiles').appendChild(a);
+  });
+  var S = [
+    ['קלאסי זהב','#fffaf0','#4a3305','#c9a24a','#8a5f08','לחתונה של','דניאל ומיכל','קבלת פנים וחופה','chatuna'],
+    ['לילה וכוכבים','#14203f','#eef2ff','#e6c57e','#ffd978','לבר המצווה של','יונתן','עלייה לתורה וסעודה','bar-mitzva'],
+    ['פרחוני עדין','#fff0f4','#5c1d38','#e58fab','#b02a5b','לבת המצווה של','נועה','ערב של שמחה','bat-mitzva'],
+    ['ירוק זית','#f4f6e8','#2f3a14','#8a9a3b','#4f6110','לחנוכת הבית של','משפחת לוי','באים לשמוח איתנו','chanukat-bayit'],
+    ['ספרדי','#0b5563','#f0fdfa','#f2c14e','#ffd66b','לערב החינה של','אליאור ושירה','לבוש חגיגי','china']];
+  var i = 0, inv = $('inv'), timer;
+  function paint() {
+    var s = S[i];
+    ['bg','ink','line','acc'].forEach(function (n, j) { inv.style.setProperty('--c-' + n, s[j + 1]); });
+    $('iv-kind').textContent = s[5]; $('iv-name').textContent = s[6]; $('iv-line').textContent = s[7];
+    $('go-inv').href = H + 'hazmana/?k=' + s[8];
+    Array.prototype.forEach.call($('dots').children, function (d, j) { d.setAttribute('aria-pressed', j === i); });
+  }
+  function show(n) { i = n; inv.classList.add('flip'); setTimeout(function () { paint(); inv.classList.remove('flip'); }, 180); }
+  function auto() { clearInterval(timer); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) timer = setInterval(function () { show((i + 1) % S.length); }, 3500); }
+  S.forEach(function (s, j) {
+    var b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--d', s[1]); b.setAttribute('aria-label', s[0]);
+    b.onclick = function () { clearInterval(timer); show(j); }; $('dots').appendChild(b);
+  });
+  inv.onclick = function () { clearInterval(timer); show((i + 1) % S.length); };
+  paint(); auto();
+  // האירועים שנוצרו במכשיר הזה (אותו אחסון כמו דף אישורי ההגעה)
+  function mine() {
+    var st; try { st = JSON.parse(localStorage.getItem('eruim-ishurim-evs') || 'null'); } catch (e) {}
+    var ids = Object.keys((st && st.evs) || {}), box = $('mine-list'); box.textContent = ''; $('mine').hidden = !ids.length;
+    ids.forEach(function (id) {
+      var ev = st.evs[id], a = document.createElement('a'), n = document.createElement('span'), t = document.createElement('span'), b = document.createElement('b'), w = document.createElement('small');
+      a.className = 'card'; a.href = H + 'ishurim/'; n.className = 'n';
+      var m = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(ev.when || ''), days = null;
+      if (m) days = Math.round((new Date(+m[3], m[2] - 1, +m[1]) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+      if (days > 0) { n.innerHTML = 'עוד<strong>' + days + '</strong>ימים'; } else { n.innerHTML = '<strong>' + (days === 0 ? '🎉' : '📋') + '</strong>'; }
+      b.textContent = ev.t || ev.title || 'אירוע'; w.textContent = ev.when || 'לצפייה במי מגיע';
+      t.appendChild(b); t.appendChild(w); a.appendChild(n); a.appendChild(t);
+      a.onclick = function () { st.cur = id; localStorage.setItem('eruim-ishurim-evs', JSON.stringify(st)); };
+      box.appendChild(a);
+    });
+  }
+  mine(); addEventListener('pageshow', mine);
+})();
+</script>
+</body></html>
