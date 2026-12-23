@@ -37,7 +37,7 @@ struct HomeView: View {
                         Text("💌").font(.system(size: 60))
                         Text("מתי השמחה?").font(.title2.bold())
                     }
-                    TextField("של מי השמחה?", text: $name).multilineTextAlignment(.center).font(.headline)
+                    TextField("", text: $name, prompt: Text("של מי השמחה?").foregroundColor(.white.opacity(0.75))).multilineTextAlignment(.center).font(.headline)
                     DatePicker("תאריך", selection: date, displayedComponents: .date).labelsHidden()
                         .colorScheme(.dark)
                 }
