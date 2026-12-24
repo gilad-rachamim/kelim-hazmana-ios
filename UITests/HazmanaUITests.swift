@@ -102,7 +102,7 @@ final class HazmanaUITests: XCTestCase {
     }
 
     /// בוחר יום 15 בלוח השנה הפתוח.
-    private func pickDay(nextMonth: Bool) {
+    private func pickDay(nextMonth: Bool, closeAt: CGFloat = 0.96) {
         let cal = app.datePickers
         let day = cal.buttons.matching(NSPredicate(format: "label MATCHES %@", "(.*\\D)?15(\\D.*)?")).firstMatch
         if nextMonth {
@@ -113,7 +113,7 @@ final class HazmanaUITests: XCTestCase {
         XCTAssertTrue(day.waitForExistence(timeout: 10), "no day in calendar")
         day.tap()
         sleep(1)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.96)).tap() // סוגר את הלוח
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: closeAt)).tap() // סוגר את הלוח
         sleep(1)
     }
 
@@ -150,11 +150,11 @@ final class HazmanaUITests: XCTestCase {
         launch()
         let name = app.textFields.firstMatch
         tap(name, "name")
-        name.typeText("אורי")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap()
+        name.typeText("אורי\n") // Enter סוגר את המקלדת; אחרת היא חוזרת כשהלוח נסגר
         let picker = app.datePickers.firstMatch
         tap(picker, "date")
-        pickDay(nextMonth: true)
+        // בטקסט גדול במסך קטן יש בתחתית כפתור "רואים מי בא": סוגרים את הלוח בנגיעה למעלה, במקום ריק
+        pickDay(nextMonth: true, closeAt: 0.07)
         allow()
         XCTAssertTrue(has("ימים לשמחה"), "no countdown")
         let days = daysNumber
