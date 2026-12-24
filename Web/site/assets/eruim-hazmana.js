@@ -18,8 +18,10 @@
   // אישורי הגעה ולוח מעקב: Worker נפרד (tools/eruim-rsvp-worker). מקומית – wrangler dev על 8788.
   // השרת: קודם rsvp.hakelim.com (עובר גם ברשתות מסוננות שחוסמות workers.dev), ואם לא עונה – הכתובת הישנה.
   // כישלון רשת (חסימה, דף חסימה של סינון, תקיעה) עובר לכתובת הבאה; שגיאה אמיתית של השרת (JSON) לא.
-  var APIS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? ['http://localhost:8788'] : ['https://rsvp.hakelim.com', 'https://eruim-rsvp.gilad4049.workers.dev'];
+  var APIS = location.protocol !== 'app:' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? ['http://localhost:8788'] : ['https://rsvp.hakelim.com', 'https://eruim-rsvp.gilad4049.workers.dev'];
   var API = APIS[0], apiOk = '';
+  // באפליקציה (app://) קישורים לאורחים חייבים להצביע לאתר
+  var ORIGIN = location.protocol === 'app:' ? 'https://hakelim.com' : location.origin;
   var NET_ERR = 'לא הצלחנו להתחבר';
   function api(path, body, method) {
     var o = { method: method || (body ? 'POST' : 'GET'), headers: {} };
@@ -703,10 +705,10 @@
   function pubOf(d) { var o = {}; PUB.forEach(function (k) { if (d[k] !== undefined && d[k] !== '' && d[k] !== 0) o[k] = d[k]; }); if (d.end === '') o.end = ''; return o; }
   function sigOf(d) { var o = pubOf(d); delete o.tel; return JSON.stringify(o); }
   // הקישור לאורחים עובר דרך השרת, כדי שבווטסאפ תופיע תמונת ההזמנה בתצוגה המקדימה
-  var SHARE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8788' : 'https://rsvp.hakelim.com';
+  var SHARE = location.protocol !== 'app:' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8788' : 'https://rsvp.hakelim.com';
   function shortUrl(id) { return SHARE + '/i/' + id + '?v=h'; }
-  function adminUrl(e) { return location.origin + BASE_PATH + 'm/?e=' + e.id + '&t=' + e.tok; }
-  function hashUrl(d) { return location.origin + BASE_PATH + 'v/#d=' + enc(pubOf(d)); }
+  function adminUrl(e) { return ORIGIN + BASE_PATH + 'm/?e=' + e.id + '&t=' + e.tok; }
+  function hashUrl(d) { return ORIGIN + BASE_PATH + 'v/#d=' + enc(pubOf(d)); }
   function guestUrl(d) { var e = evts[d.k]; return e && e.sig === sigOf(d) ? shortUrl(e.id) : hashUrl(d); }
   function placeQuery(d) { d = view(d); return [stripB(clean(d.pl)).replace(/^מ(?=בית)/, ''), clean(d.ad)].filter(String).join(', '); }
   function navQuery(d) { return clean(d.ad) || placeQuery(d); }
@@ -723,7 +725,7 @@
   }
   function utcStamp(x) { return x.getUTCFullYear() + pad(x.getUTCMonth() + 1) + pad(x.getUTCDate()) + 'T' + pad(x.getUTCHours()) + pad(x.getUTCMinutes()) + '00Z'; }
   function calTimes(d) { var a = israelToUtc(d.dt, d.tm || d.t2); return [a, new Date(a.getTime() + kindOf(d).hours * 3600e3)]; }
-  function calDetails(d) { return kindOf(d).time(view(d)) + (FR ? '' : '\n' + guestUrl(d)) + T('\n\nהזמנה כזאת לשמחה שלכם, בחינם: ') + location.origin + BASE_PATH + (FR ? 'fr/' : ''); }
+  function calDetails(d) { return kindOf(d).time(view(d)) + (FR ? '' : '\n' + guestUrl(d)) + T('\n\nהזמנה כזאת לשמחה שלכם, בחינם: ') + ORIGIN + BASE_PATH + (FR ? 'fr/' : ''); }
   function gcalUrl(d) {
     var t = calTimes(d);
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(titleOf(d)) +
@@ -1194,7 +1196,7 @@
   function soft() { // הצעה רכה אחרי הפעולה הראשונה, לא חוסמת כלום
     if (softShown) return; softShown = true;
     var s = $('#eh-soft'); s.hidden = false;
-    var page = location.origin + (fixed ? BASE_PATH + fixed + '/' : BASE_PATH) + (FR ? 'fr/' : '');
+    var page = ORIGIN + (fixed ? BASE_PATH + fixed + '/' : BASE_PATH) + (FR ? 'fr/' : '');
     $('#a-tell').href = 'https://wa.me/?text=' + encodeURIComponent(T('מחולל הזמנות בחינם, בלי הרשמה ובלי פרסומות. הזמנה מעוצבת לווטסאפ תוך דקה: ') + page);
   }
   function on(id, how, fn) { $(id).addEventListener('click', function (e) { fn(e); if (how) { used(how, cur); soft(); } }); }

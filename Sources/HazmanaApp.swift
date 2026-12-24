@@ -5,6 +5,8 @@ import ContactsUI
 
 @main
 struct HazmanaApp: App {
+    init() { TestHooks.reset() }
+
     var body: some Scene {
         WindowGroup {
             HomeView().environment(\.layoutDirection, .rightToLeft).environment(\.locale, Locale(identifier: "he_IL"))
@@ -59,7 +61,18 @@ final class HazmanaBridge: ShellCoordinator, CNContactPickerDelegate {
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         guard let url = (error as NSError).userInfo[NSURLErrorFailingURLErrorKey] as? URL, isSite(url),
               (error as NSError).code != NSURLErrorCancelled,
-              let local = URL(string: "app://localhost" + url.path + (url.path.hasSuffix("/") ? "" : "/")) else { return }
+              var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return }
+        // שומרים על ?e=…&t=… ועל #d=… גם בעותק שבאפליקציה
+        parts.scheme = "app"
+        parts.host = "localhost"
+        if !parts.path.hasSuffix("/") { parts.path += "/" }
+        let file = Bundle.main.resourceURL?.appendingPathComponent("Web/" + Self.resolve(parts.path) + "index.html")
+        guard let local = parts.url, let file, FileManager.default.fileExists(atPath: file.path) else {
+            let a = UIAlertController(title: nil, message: "הדף הזה צריך חיבור לאינטרנט.", preferredStyle: .alert)
+            a.addAction(UIAlertAction(title: "אישור", style: .default))
+            top?.present(a, animated: true)
+            return
+        }
         webView.load(URLRequest(url: local))
     }
 

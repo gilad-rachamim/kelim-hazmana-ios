@@ -61,6 +61,13 @@ class ShellCoordinator: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
 
     func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {}
 
+    /// קישור target=_blank לדף שבתוך האפליקציה: בלי זה הלחיצה לא עושה כלום.
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if action.targetFrame == nil { webView.load(action.request) }
+        return nil
+    }
+
     func share(_ items: [Any]) {
         guard let top, let web else { return }
         let s = UIActivityViewController(activityItems: items, applicationActivities: nil)
@@ -83,6 +90,12 @@ struct WebShell: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(AssetScheme(resolve: resolve), forURLScheme: "app")
+#if DEBUG
+        if let mock = TestHooks.mockScript {
+            config.userContentController.addUserScript(
+                WKUserScript(source: mock, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+#endif
         config.userContentController.addUserScript(
             WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.add(coordinator, name: "app")
@@ -91,7 +104,7 @@ struct WebShell: UIViewRepresentable {
         web.navigationDelegate = coordinator
         web.allowsBackForwardNavigationGestures = true
         coordinator.web = web
-        web.load(URLRequest(url: start))
+        TestHooks.load(web, URLRequest(url: start))
         return web
     }
 

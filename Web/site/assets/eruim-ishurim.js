@@ -17,8 +17,10 @@
   function used(how, x) { try { if (window.toolUsed) window.toolUsed('eruim_ishurim', Object.assign({ how: how }, x || {})); } catch (e) {} }
   // השרת: קודם rsvp.hakelim.com (עובר גם ברשתות מסוננות שחוסמות workers.dev), ואם לא עונה – הכתובת הישנה.
   // כישלון רשת (חסימה, דף חסימה של סינון, תקיעה) עובר לכתובת הבאה; שגיאה אמיתית של השרת (JSON) לא.
-  var APIS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? ['http://localhost:8788'] : ['https://rsvp.hakelim.com', 'https://eruim-rsvp.gilad4049.workers.dev'];
+  var APIS = location.protocol !== 'app:' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? ['http://localhost:8788'] : ['https://rsvp.hakelim.com', 'https://eruim-rsvp.gilad4049.workers.dev'];
   var API = APIS[0], apiOk = '';
+  // באפליקציה (app://) קישורים לאורחים חייבים להצביע לאתר
+  var ORIGIN = location.protocol === 'app:' ? 'https://hakelim.com' : location.origin;
   var NET_ERR = 'לא הצלחנו להתחבר';
   function api(path, body, method) {
     var o = { method: method || (body ? 'POST' : 'GET'), headers: {} };
@@ -46,7 +48,7 @@
   }
   function imgUrl(id, img) { return API + '/img/' + id + '.jpg?v=' + encodeURIComponent(img.v); }
   // הקישור ששולחים לאורחים: דף קטן בשרת עם תמונת ההזמנה בתצוגה המקדימה, שמעביר לדף האורח. תמיד בכתובת hakelim.com.
-  var SHARE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? API : 'https://rsvp.hakelim.com';
+  var SHARE = location.protocol !== 'app:' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? API : 'https://rsvp.hakelim.com';
   var HEB = 'אבגדהוזחטיךכלםמןנסעףפץצקרשת', LAT = 'abcdefghijklmnopqrstuvwxyzA';
   function nameParam(n) { // שם בעברית: תו אחד לכל אות (h=) במקום שישה תווים (n=)
     var s = String(n).trim().replace(/\s+/g, ' ');
@@ -195,13 +197,13 @@
   var srv = null, sending = false, drawn = ''; // הרשימה מהשרת, ושליחה שבדרך
   var form = $('#ish-form');
   function cur() { return st.evs[st.cur]; }
-  function guestBase(ev) { return location.origin + (ev.src === 'h' ? HAZ + 'v/' : BASE + 'a/') + '?e=' + ev.id; } // דף האורח עצמו
+  function guestBase(ev) { return ORIGIN + (ev.src === 'h' ? HAZ + 'v/' : BASE + 'a/') + '?e=' + ev.id; } // דף האורח עצמו
   function inviteUrl(ev, more) {
     var p = (ev.src === 'h' ? ['v=h'] : []).concat(more || []);
     return SHARE + '/i/' + ev.id + (p.length ? '?' + p.join('&') : '');
   }
   function personalUrl(ev, g) { return inviteUrl(ev, ['g=' + g.c, nameParam(g.n)]); }
-  function adminUrl(ev) { return location.origin + BASE + '?e=' + ev.id + '&t=' + ev.tok + (ev.src === 'h' ? '&src=h' : '') + (ev.t ? '&ttl=' + encodeURIComponent(ev.t) : ''); }
+  function adminUrl(ev) { return ORIGIN + BASE + '?e=' + ev.id + '&t=' + ev.tok + (ev.src === 'h' ? '&src=h' : '') + (ev.t ? '&ttl=' + encodeURIComponent(ev.t) : ''); }
   function norm(s) { return String(s || '').replace(/["'״׳.,\-–()]/g, ' ').replace(/^\s*(משפחת|משפ׳|מש׳)\s+/, '').replace(/\s+/g, ' ').trim(); }
 
   // ---------- הרשימה המשותפת ----------
