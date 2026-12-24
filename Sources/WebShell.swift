@@ -10,7 +10,10 @@ final class AssetScheme: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url, let root = Bundle.main.resourceURL?.appendingPathComponent("Web") else { return }
         var path = url.path
-        if path.isEmpty || path.hasSuffix("/") { path += "/index.html" }
+        // url.path משמיט את הלוכסן שבסוף, לכן בודקים אם זו תיקייה (אחרת הדף ריק)
+        var isDir: ObjCBool = false
+        let exists = FileManager.default.fileExists(atPath: root.appendingPathComponent(resolve(path)).path, isDirectory: &isDir)
+        if path.isEmpty || path.hasSuffix("/") || (exists && isDir.boolValue) { path += "/index.html" }
         let file = root.appendingPathComponent(resolve(path)).standardizedFileURL
         let data = file.path.hasPrefix(root.standardizedFileURL.path) ? try? Data(contentsOf: file) : nil
         let mime = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
