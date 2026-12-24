@@ -78,6 +78,14 @@ final class HazmanaUITests: XCTestCase {
         e.tap()
     }
 
+    /// לשונית בתוך הדף: WebKit לא תמיד מחזיר נקודת לחיצה, לוחצים על מרכז הקישור.
+    private func webTab(_ title: String) {
+        let e = app.webViews.links[title].firstMatch
+        XCTAssertTrue(e.waitForExistence(timeout: 25), "missing tab \(title)")
+        sleep(1)
+        e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
     private func openTool(_ title: String, _ heading: String) {
         tap(button(title), title)
         XCTAssertTrue(has(heading), "tool did not open: \(title)")
@@ -166,11 +174,11 @@ final class HazmanaUITests: XCTestCase {
         XCTAssertTrue(has("מתי השמחה?"), "native back")
         openIshurim()
         audit("3-ishurim")
-        app.webViews.links["הזמנה"].firstMatch.tap()
+        webTab("הזמנה")
         XCTAssertTrue(has("הזמנה דיגיטלית בחינם"), "web tab to invitation")
-        app.webViews.links["מוזמנים"].firstMatch.tap()
+        webTab("מוזמנים")
         XCTAssertTrue(has("אישורי הגעה לחתונה"), "web tab to guests")
-        app.webViews.links["בית"].firstMatch.tap()
+        webTab("בית")
         XCTAssertTrue(has("מתי השמחה?"), "web tab home")
     }
 
@@ -195,9 +203,8 @@ final class HazmanaUITests: XCTestCase {
     func testOfflineCreateShowsError() {
         launch()
         openIshurim()
-        fillNewEvent()
-        tap(button("ליצור קישור לאישורי הגעה"), "create")
-        XCTAssertTrue(has("לא הצלחנו להתחבר", 40), "no offline error")
+        // בלי שרת הדף מסתיר את הטופס ומסביר, במקום מסך ריק
+        XCTAssertTrue(has("לא זמין כרגע", 40), "no offline explanation")
         audit("5-offline-error")
     }
 
@@ -234,7 +241,7 @@ final class HazmanaUITests: XCTestCase {
     }
 
     func testKeyboardDoesNotHideCreateButton() {
-        launch()
+        launch(mock: true)
         openIshurim()
         let host = field("שם האירוע")
         tap(host, "event name")

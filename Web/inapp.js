@@ -46,7 +46,7 @@
 
   // מראה של אפליקציה: בלי תפריט האתר, קידום ותוכן לגוגל; סרגל תחתון משלנו
   var hide = '.topbar,.crumbs,.hk-lang,.al-more,.dv-sec,.rel,.rel-sec,.tnav,.flw,.fb,.site-foot,.kurs-band,.founder-band,.hk-bnav,' +
-    '.seo-txt,.seo-faq,.eh-text,.eh-faq,.yte-sec,.no-app,.k-favtop,.lead-form,.eh-soft,#eh-soft,a[href*="/shutafim"],a[href*="/hakdasha"]';
+    '.seo-txt,.seo-faq,.eh-text,.eh-faq,.yte-sec,.no-app,.k-favtop,.lead-form,.eh-soft,#eh-soft,#install-bar,[data-install-wrap],a[href*="/shutafim"],a[href*="/hakdasha"]';
   hide += ',.skip,#hk-search,.hk-search,.chesed,#main>section,#main>aside,#main>nav,.k-hero>:not(h1)';
   var css = hide.split(',').map(function (x) { return 'html body ' + x; }).join(',') + '{display:none!important}';
   // מראה אפליקציה בצבעי האפליקציה: כותרת, כרטיסים, כפתורים, שדות וסרגל תחתון

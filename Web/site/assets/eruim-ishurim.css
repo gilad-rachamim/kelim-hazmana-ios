@@ -31,14 +31,29 @@
 .ish-glist .go .ic{width:1em;height:1em}
 .ish-glist li.gh{display:block;border:0;padding:.7rem .2rem .1rem;font:700 .9rem var(--sans);color:var(--gold)}
 .ish-glist li.gh-yes{color:#9fd8a8}.ish-glist li.gh-no{color:var(--muted)}
+html:not([data-theme="dark"]) .ish-glist li.gh-yes{color:#14602a}
 .ish-glist .acts{display:inline-flex;gap:.35rem;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .ish-next{margin:.2rem 0 .8rem;text-align:center}.ish-next[aria-disabled]{opacity:.7;background:none;color:var(--cream);border:1px solid var(--line)}
 .ish-glist .x{background:none;border:0;color:var(--muted);font-size:1.25rem;cursor:pointer;padding:0 .2rem;line-height:1}
 .ish-glist .sub{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:center;font-size:.82rem;color:var(--muted)}
-.ish-sel{font:600 .85rem var(--sans);padding:.3rem .5rem;border-radius:8px;border:1px solid var(--line);background:var(--ink,#111);color:var(--cream);max-width:100%;min-height:2.1rem}
+.ish-sel{font:600 .85rem var(--sans);padding:.3rem .5rem;border-radius:8px;border:2px solid #4a5a82;background:#fff;color:#0b1f4a;color-scheme:light;max-width:100%;min-height:2.6rem}
+.ish-sel option,.ish-sel optgroup{background:#fff;color:#0b1f4a}
 .ish .side{display:inline-block;font-size:.76rem;font-weight:700;padding:.05rem .45rem;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
-.ish .side.s1,.ish .ish-sel.s1{color:#a9cdf5;border-color:#5b7fa8}
-.ish .side.s2,.ish .ish-sel.s2{color:#f2b8cf;border-color:#a8607d}
+.ish .side.s1{color:#a9cdf5;border-color:#5b7fa8}
+.ish .side.s2{color:#f2b8cf;border-color:#a8607d}
+.ish .ish-sel.s1{color:#0f4c81;border-color:#2f6ea8}
+.ish .ish-sel.s2{color:#8c1d4f;border-color:#a8366b}
+/* מצב בהיר: תגיות כהות וקריאות */
+html:not([data-theme="dark"]) .ish .side.s1{color:#0f4c81;border-color:#2f6ea8}
+html:not([data-theme="dark"]) .ish .side.s2{color:#8c1d4f;border-color:#a8366b}
+html:not([data-theme="dark"]) .ish .chip.yes{color:#14602a;border-color:#1f7a3a}
+html:not([data-theme="dark"]) .ish .chip.no{color:#9b1c1c;border-color:#b42318}
+html:not([data-theme="dark"]) .ish .chip.maybe{color:#7a4d00;border-color:#96650b}
+.ish-glist li.gh button{background:none;border:2px solid #4a5a82;border-radius:999px;padding:.45rem .9rem;font:700 .95rem var(--sans);color:inherit;cursor:pointer}
+.ish-glist .sub .ish-mark{flex:1 1 100%}
+.ish-glist .ish-ask{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;padding:.55rem .6rem;border:2px dashed #96650b;border-radius:10px}
+.ish-glist .ish-ask b{flex:1 1 100%;color:var(--cream);font-size:.92rem}
+.ish-glist .ish-ask .go{min-height:2.6rem;padding:.35rem 1.1rem}
 .ish .eh-row .tie{grid-column:1/-1;flex-basis:100%}
 .ish-sides{margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem}
 .ish-sides h4{margin:0 0 .5rem;color:var(--cream);font-size:1rem}

@@ -46,6 +46,16 @@ final class HazmanaBridge: ShellCoordinator, CNContactPickerDelegate {
                           decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         if action.targetFrame?.isMainFrame == false { return decisionHandler(.allow) }
         guard let url = action.request.url else { return decisionHandler(.cancel) }
+        // קישור מתוך העותק הארוז (app://) לדף שלא ארוז: בלי זה נפתח מסך ריק
+        if url.scheme == "app", var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            let path = url.path + "/"
+            if path == "/app-home/" { decisionHandler(.cancel); goHome(); return }
+            if Self.inApp.contains(where: { path.hasPrefix($0) }) { return decisionHandler(.allow) }
+            parts.scheme = "https"
+            parts.host = "hakelim.com"
+            if let web = parts.url { UIApplication.shared.open(web) }
+            return decisionHandler(.cancel)
+        }
         if isSite(url) {
             if url.path == "/app-home" || url.path == "/app-home/" {
                 decisionHandler(.cancel)
