@@ -1,0 +1,1 @@
+document.addEventListener('click',function(e){var a=e.target.closest('[data-ft]');if(!a)return;if(a.getAttribute('data-ft')==='up'){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});}if(window.gtag)gtag('event','footer_click',{link:a.getAttribute('data-ft')});});

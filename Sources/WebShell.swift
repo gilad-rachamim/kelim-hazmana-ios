@@ -10,7 +10,10 @@ final class AssetScheme: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url, let root = Bundle.main.resourceURL?.appendingPathComponent("Web") else { return }
         var path = url.path
-        if path.isEmpty || path.hasSuffix("/") { path += "/index.html" }
+        // url.path משמיט את הלוכסן שבסוף, לכן בודקים אם זו תיקייה (אחרת הדף ריק)
+        var isDir: ObjCBool = false
+        let exists = FileManager.default.fileExists(atPath: root.appendingPathComponent(resolve(path)).path, isDirectory: &isDir)
+        if path.isEmpty || path.hasSuffix("/") || (exists && isDir.boolValue) { path += "/index.html" }
         let file = root.appendingPathComponent(resolve(path)).standardizedFileURL
         let data = file.path.hasPrefix(root.standardizedFileURL.path) ? try? Data(contentsOf: file) : nil
         let mime = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
@@ -61,6 +64,13 @@ class ShellCoordinator: NSObject, WKUIDelegate, WKNavigationDelegate, WKScriptMe
 
     func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {}
 
+    /// קישור target=_blank לדף שבתוך האפליקציה: בלי זה הלחיצה לא עושה כלום.
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if action.targetFrame == nil { webView.load(action.request) }
+        return nil
+    }
+
     func share(_ items: [Any]) {
         guard let top, let web else { return }
         let s = UIActivityViewController(activityItems: items, applicationActivities: nil)
@@ -83,6 +93,12 @@ struct WebShell: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(AssetScheme(resolve: resolve), forURLScheme: "app")
+#if DEBUG
+        if let mock = TestHooks.mockScript {
+            config.userContentController.addUserScript(
+                WKUserScript(source: mock, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+#endif
         config.userContentController.addUserScript(
             WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController.add(coordinator, name: "app")
@@ -91,7 +107,7 @@ struct WebShell: UIViewRepresentable {
         web.navigationDelegate = coordinator
         web.allowsBackForwardNavigationGestures = true
         coordinator.web = web
-        web.load(URLRequest(url: start))
+        TestHooks.load(web, URLRequest(url: start))
         return web
     }
 

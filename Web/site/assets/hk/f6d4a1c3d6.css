@@ -1,0 +1,1 @@
+html.in-app :is(a[href*="briut/"],a[href*="herayon/"],a[href*="tipul-post-trauma"]),html.in-app li:has(> :is(a[href*="briut/"],a[href*="herayon/"],a[href*="tipul-post-trauma"])){display:none!important}

@@ -17,7 +17,9 @@
   function used(how, x) { try { if (window.toolUsed) window.toolUsed('eruim_ishurim', Object.assign({ how: how }, x || {})); } catch (e) {} }
   // השרת: קודם rsvp.hakelim.com (עובר גם ברשתות מסוננות שחוסמות workers.dev), ואם לא עונה – הכתובת הישנה.
   // כישלון רשת (חסימה, דף חסימה של סינון, תקיעה) עובר לכתובת הבאה; שגיאה אמיתית של השרת (JSON) לא.
-  var APIS = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? ['http://localhost:8788'] : ['https://rsvp.hakelim.com', 'https://eruim-rsvp.gilad4049.workers.dev'];
+  var APIS = location.protocol !== 'app:' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? ['http://localhost:8788'] : ['https://rsvp.hakelim.com', 'https://eruim-rsvp.gilad4049.workers.dev'];
+  // באפליקציה (app://) קישורים לאורחים חייבים להצביע לאתר
+  var ORIGIN = location.protocol === 'app:' ? 'https://hakelim.com' : location.origin;
   var API = APIS[0], apiOk = '';
   var NET_ERR = 'לא הצלחנו להתחבר';
   function api(path, body, method) {
@@ -46,7 +48,7 @@
   }
   function imgUrl(id, img) { return API + '/img/' + id + '.jpg?v=' + encodeURIComponent(img.v); }
   // הקישור ששולחים לאורחים: דף קטן בשרת עם תמונת ההזמנה בתצוגה המקדימה, שמעביר לדף האורח. תמיד בכתובת hakelim.com.
-  var SHARE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? API : 'https://rsvp.hakelim.com';
+  var SHARE = location.protocol !== 'app:' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? API : 'https://rsvp.hakelim.com';
   var HEB = 'אבגדהוזחטיךכלםמןנסעףפץצקרשת', LAT = 'abcdefghijklmnopqrstuvwxyzA';
   function nameParam(n) { // שם בעברית: תו אחד לכל אות (h=) במקום שישה תווים (n=)
     var s = String(n).trim().replace(/\s+/g, ' ');
@@ -195,13 +197,13 @@
   var srv = null, sending = false, drawn = ''; // הרשימה מהשרת, ושליחה שבדרך
   var form = $('#ish-form');
   function cur() { return st.evs[st.cur]; }
-  function guestBase(ev) { return location.origin + (ev.src === 'h' ? HAZ + 'v/' : BASE + 'a/') + '?e=' + ev.id; } // דף האורח עצמו
+  function guestBase(ev) { return ORIGIN + (ev.src === 'h' ? HAZ + 'v/' : BASE + 'a/') + '?e=' + ev.id; } // דף האורח עצמו
   function inviteUrl(ev, more) {
     var p = (ev.src === 'h' ? ['v=h'] : []).concat(more || []);
     return SHARE + '/i/' + ev.id + (p.length ? '?' + p.join('&') : '');
   }
   function personalUrl(ev, g) { return inviteUrl(ev, ['g=' + g.c, nameParam(g.n)]); }
-  function adminUrl(ev) { return location.origin + BASE + '?e=' + ev.id + '&t=' + ev.tok + (ev.src === 'h' ? '&src=h' : '') + (ev.t ? '&ttl=' + encodeURIComponent(ev.t) : ''); }
+  function adminUrl(ev) { return ORIGIN + BASE + '?e=' + ev.id + '&t=' + ev.tok + (ev.src === 'h' ? '&src=h' : '') + (ev.t ? '&ttl=' + encodeURIComponent(ev.t) : ''); }
   function norm(s) { return String(s || '').replace(/["'״׳.,\-–()]/g, ' ').replace(/^\s*(משפחת|משפ׳|מש׳)\s+/, '').replace(/\s+/g, ' ').trim(); }
 
   // ---------- הרשימה המשותפת ----------
@@ -342,13 +344,30 @@
     delete st.evs[st.cur]; st.cur = Object.keys(st.evs)[0] || ''; save();
     if (st.cur) openEv(); else newForm();
   });
-  function answers() {
+  function rawAnswers() {
     if (!data) return [];
     return Object.keys(data.answers || {}).map(function (k) { return Object.assign({ id: k }, data.answers[k]); }).sort(function (a, b) { return a.ts < b.ts ? 1 : -1; });
   }
   // מי מהמוזמנים ענה: שיוך ידני, אחר כך הקוד מהקישור האישי, ואם אין – לפי השם. תשובה נספרת למוזמן אחד.
-  function matchGuests(L) {
-    var A = answers(), G = (L || view()).g, byId = {}, byG = {}, byN = {}, out = {}, taken = {};
+  // סימון ידני (g.m = {ok, c, t}: מי שענה בצ'אט) נחשב כתשובה, אלא אם המוזמן ענה בעצמו אחריו
+  function resolve(L) {
+    var G = (L || view()).g, A = rawAnswers(), m = matchRaw(G, A), drop = {}, extra = [];
+    G.forEach(function (g) {
+      if (!g.m || !data) return;
+      var a = m[g.c], codes = [g.c].concat(g.al || []);
+      if (a && Date.parse(a.ts) > g.m.t) return;
+      if (a) drop[a.id] = 1;
+      A.forEach(function (x) { if (x.g && codes.indexOf(x.g) >= 0 && Date.parse(x.ts) <= g.m.t) drop[x.id] = 1; });
+      var man = { id: 'm_' + g.c, n: g.n, ok: g.m.ok, c: g.m.c, ts: new Date(g.m.t).toISOString(), g: g.c, man: 1 };
+      extra.push(man); m[g.c] = man;
+    });
+    A = A.filter(function (a) { return !drop[a.id]; }).concat(extra).sort(function (a, b) { return a.ts < b.ts ? 1 : -1; });
+    return { A: A, m: m };
+  }
+  function answers(L) { return resolve(L).A; }
+  function matchGuests(L) { return resolve(L).m; }
+  function matchRaw(G, A) {
+    var byId = {}, byG = {}, byN = {}, out = {}, taken = {};
     A.forEach(function (a) { byId[a.id] = a; if (a.g) { if (!byG[a.g]) byG[a.g] = a; } else { var k = norm(a.n); if (k) (byN[k] = byN[k] || []).push(a); } });
     function give(g, a) { if (a && !out[g.c] && !taken[a.id]) { out[g.c] = a; taken[a.id] = 1; } }
     G.forEach(function (g) { give(g, byId[g.a]); });
@@ -356,11 +375,17 @@
     G.forEach(function (g) { (byN[norm(g.n)] || []).forEach(function (a) { give(g, a); }); });
     return out;
   }
+  // שם דומה: כל המילים של השם הקצר נמצאות בארוך ("אלעד" / "אלעד כהן"). רק מציעים, לא משייכים לבד.
+  function similar(a, b) {
+    var x = norm(a).split(' '), y = norm(b).split(' ');
+    if (x.length > y.length) { var t = x; x = y; y = t; }
+    return x.join('').length > 1 && x.every(function (w) { return y.indexOf(w) >= 0; });
+  }
   // לאיזה מוזמן שייכת כל תשובה (גם תשובה ישנה מאותו קישור אישי)
   function owners(L, m) {
     var o = {}, byC = {};
     L.g.forEach(function (g) { [g.c].concat(g.al || []).forEach(function (c) { byC[c] = g; }); if (m[g.c]) o[m[g.c].id] = g; });
-    answers().forEach(function (a) { if (!o[a.id] && a.g && byC[a.g]) o[a.id] = byC[a.g]; });
+    answers(L).forEach(function (a) { if (!o[a.id] && a.g && byC[a.g]) o[a.id] = byC[a.g]; });
     return o;
   }
   function sideOfAnswer(a, o) { var g = o[a.id]; return (g && g.sd) || a.s || 0; }
@@ -405,12 +430,13 @@
       ul.innerHTML = list.length ? list.map(function (a) {
         var t = new Date(a.ts), g = own[a.id], from = g && norm(g.n) !== norm(a.n) ? ' <small class="meta">(' + esc(g.n) + ')</small>' : '';
         var sd = sideOfAnswer(a, own), tie = '';
-        if (g && g.a === a.id) tie = '<button class="ish-link" type="button" data-unlink="' + g.c + '">ביטול השיוך</button>';
+        if (a.man) tie = '';
+        else if (g && g.a === a.id) tie = '<button class="ish-link" type="button" data-unlink="' + g.c + '">ביטול השיוך</button>';
         else if (!g && L.g.length) tie = '<select class="ish-sel" data-link="' + a.id + '" aria-label="לשייך את ' + esc(a.n) + ' למוזמן ברשימה"><option value="">לשייך למוזמן ברשימה…</option>' +
           free.map(function (x) { return '<option value="' + x.c + '">' + esc(x.n) + (x.sd ? ' – ' + esc(sideName(x.sd, L)) : '') + '</option>'; }).join('') +
           [1, 2].map(function (i) { return '<option value="+' + i + '">+ מוזמן חדש: ' + esc(sideName(i, L)) + '</option>'; }).join('') + '</select>';
         return '<li class="eh-row"><span class="who">' + esc(a.n) + from + (sd ? ' <small class="side s' + sd + '">' + esc(sideName(sd, L)) + '</small>' : '') + '</span>' + chip(a) +
-          (a.note ? '<span class="meta">💬 ' + esc(a.note) + '</span>' : '') + '<span class="meta">' + t.getDate() + '.' + (t.getMonth() + 1) + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '</span>' +
+          (a.man ? '<span class="meta">✍️ סומן על ידכם</span>' : '') + (a.note ? '<span class="meta">💬 ' + esc(a.note) + '</span>' : '') + '<span class="meta">' + t.getDate() + '.' + (t.getMonth() + 1) + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '</span>' +
           (tie ? '<span class="tie">' + tie + '</span>' : '') + '</li>';
       }).join('') : '<li class="eh-empty">' + (answers().length ? 'אין תשובות בסינון הזה.' : 'עוד אין תשובות. שלחו את הקישור לאורחים, והתשובות יופיעו כאן.') + '</li>';
     }
@@ -621,6 +647,7 @@
   }
   function waHref(ev, g, a, d) { var tel = telIntl(g.p); return tel ? 'https://wa.me/' + tel + '?text=' + encodeURIComponent(waText(ev, g, a, d)) : ''; }
   function needs(g, m) { var a = m[g.c]; return !a || a.ok === 2; }
+  var folded = { yes: true, no: true }; // מי שאישר או לא מגיע לא מופיע ברשימת התזכורות, אלא בלחיצה
   var round = {}; // מי כבר נפתח בסבב הנוכחי של "הבא בתור"
   function nextInQueue(G, m) {
     return G.filter(function (g) { return !m[g.c] && telIntl(g.p) && !round[g.c]; })[0] ||
@@ -629,6 +656,7 @@
   function drawGuests() {
     var ev = cur(), ul = $('#g-list'); if (!ev) return;
     var L = view(), m = data ? matchGuests(L) : {};
+    var own = data ? owners(L, m) : {}, loose = data ? answers(L).filter(function (a) { return !a.man && !own[a.id]; }) : [];
     var G = L.g.filter(function (g) { return inSide(g.sd); }), d = data ? data.d : {};
     var bare = L.g.filter(function (g) { return !g.sd; }).length;
     $('#g-bulk').hidden = !bare;
@@ -637,6 +665,12 @@
     var waiting = (ev.q || []).length && !sending;
     $('#g-sync').hidden = !waiting;
     $('#g-sync').textContent = waiting ? 'יש שינויים שעוד לא נשמרו בשרת. הם שמורים בטלפון ויישלחו כשהחיבור יחזור.' : '';
+    var sug = {};
+    G.forEach(function (g) {
+      if (m[g.c]) return;
+      var hit = loose.filter(function (x) { return !(ev.nope || {})[g.c + ':' + x.id] && similar(g.n, x.n); }).slice(0, 3);
+      if (hit.length) sug[g.c] = hit;
+    });
     function row(g) {
       var a = m[g.c], act = '', meta = [];
       if (data && needs(g, m)) {
@@ -649,7 +683,20 @@
       if (g.s && needs(g, m)) meta.push('נשלח ' + dm(g.s));
       if (g.p) meta.push('<span dir="ltr">' + esc(g.p) + '</span>');
       var pick = '<select class="ish-sel s' + (g.sd || 0) + '" data-sd="' + g.c + '" aria-label="צד של ' + esc(g.n) + '">' + [0, 1, 2].map(function (i) { return '<option value="' + i + '"' + ((g.sd || 0) === i ? ' selected' : '') + '>' + (i ? esc(sideName(i, L)) : 'בלי צד') + '</option>'; }).join('') + '</select>';
-      return '<li class="' + (a && a.ok !== 2 ? 'ans' : '') + '"><span class="nm">' + esc(g.n) + '</span><span class="acts">' + act + '</span><button class="x" type="button" data-del="' + g.c + '" aria-label="להסיר את ' + esc(g.n) + '">×</button><span class="sub">' + pick + (meta.length ? '<span>' + meta.join(' · ') + '</span>' : '') + '</span></li>';
+      var mark = '';
+      if (data) {
+        var opt = function (v, t) { return '<option value="' + v + '">' + t + '</option>'; }, yes = '';
+        for (var k = 1; k <= 12; k++) yes += opt('1:' + k, k === 1 ? 'מגיעים – אחד' : 'מגיעים – ' + k);
+        mark = '<select class="ish-sel ish-mark" data-mark="' + g.c + '" aria-label="לסמן תשובה של ' + esc(g.n) + '"><option value="">' + (a ? '✏️ לשנות תשובה…' : '✏️ לסמן מה ענו…') + '</option>' +
+          opt('0', 'לא מגיעים') + opt('2', 'אולי') + yes + (g.m ? opt('x', 'לבטל את הסימון שלי') : '') +
+          (!a && loose.length ? '<optgroup label="כבר ענו בקישור בשם אחר:">' + loose.map(function (x) { return opt('a:' + x.id, esc(x.n)); }).join('') + '</optgroup>' : '') + '</select>';
+      }
+      var ask = (sug[g.c] || []).map(function (x) {
+        return '<span class="ish-ask"><b>ענו בשם „' + esc(x.n) + '”: ' + statusText(x) + (x.ok && x.c > 1 ? ' · ' + x.c : '') + '. זה ' + esc(g.n) + '?</b>' +
+          '<button class="go" type="button" data-tie="' + x.id + '" data-c="' + g.c + '">כן, לחבר</button>' +
+          '<button class="go line" type="button" data-nope="' + x.id + '" data-c="' + g.c + '">לא</button></span>';
+      }).join('');
+      return '<li class="' + (a && a.ok !== 2 ? 'ans' : '') + '"><span class="nm">' + esc(g.n) + '</span><span class="acts">' + act + '</span><button class="x" type="button" data-del="' + g.c + '" aria-label="להסיר את ' + esc(g.n) + '">×</button><span class="sub">' + pick + (meta.length ? '<span>' + meta.join(' · ') + '</span>' : '') + mark + '</span>' + ask + '</li>';
     }
     if (!data) { ul.innerHTML = G.map(row).join(''); }
     else {
@@ -661,13 +708,15 @@
       ];
       ul.innerHTML = groups.filter(function (x) { return x[2].length; }).map(function (x) {
         var ppl = x[0] === 'yes' ? ' · ' + x[2].reduce(function (s, g) { return s + (+m[g.c].c || 1); }, 0) + ' אנשים' : '';
-        return '<li class="gh gh-' + x[0] + '">' + x[1] + ' (' + x[2].length + ppl + ')</li>' + x[2].map(row).join('');
+        var head = x[1] + ' (' + x[2].length + ppl + ')', f = x[0] === 'yes' || x[0] === 'no';
+        if (f) head = '<button type="button" data-fold="' + x[0] + '" aria-expanded="' + !folded[x[0]] + '">' + head + (folded[x[0]] ? ' – להציג ▾' : ' – להסתיר ▴') + '</button>';
+        return '<li class="gh gh-' + x[0] + '">' + head + '</li>' + (f && folded[x[0]] ? '' : x[2].map(row).join(''));
       }).join('');
     }
     var n = G.length, ans = G.filter(function (g) { return m[g.c]; }).length, left = G.filter(function (g) { return needs(g, m); }).length;
     $('#g-sum').hidden = !n;
     $('#g-sum').textContent = !n ? '' : !data ? 'טוען תשובות…' : 'ענו ' + ans + ' מתוך ' + n + '. ' + (left ? 'מי שמאשר עובר לבד ל"אישרו הגעה". ליד מי שעוד לא ענה יש כפתור הזמנה או תזכורת, וההודעה האישית נפתחת בווטסאפ. אתם לוחצים שלח.' : 'כולם ענו 🎉');
-    var q = $('#g-next'), nx = data ? nextInQueue(G, m) : null;
+    var q = $('#g-next'), nx = data ? nextInQueue(G.filter(function (g) { return !sug[g.c]; }), m) : null; // עם התאמה פתוחה: קודם מחליטים
     q.hidden = !data || !left;
     if (nx) {
       var lbl = m[nx.c] ? 'תזכורת' : nx.s ? 'תזכורת' : 'הזמנה';
@@ -675,7 +724,7 @@
       q.innerHTML = '<svg class="ic"><use href="#wa"/></svg> הבא בתור: ' + lbl + ' ל' + esc(nx.n);
     } else if (data && left) {
       q.removeAttribute('href'); q.removeAttribute('data-wa'); q.setAttribute('aria-disabled', 'true');
-      q.textContent = Object.keys(round).length ? 'עברתם על כולם בסבב הזה ✓ (לחיצה מתחילה סבב חדש)' : 'למי שלא ענה אין טלפון ברשימה: העתיקו לו קישור';
+      q.textContent = Object.keys(sug).length ? 'ברשימה יש שמות דומים: אשרו „כן” או „לא” לפני תזכורת' : Object.keys(round).length ? 'עברתם על כולם בסבב הזה ✓ (לחיצה מתחילה סבב חדש)' : 'למי שלא ענה אין טלפון ברשימה: העתיקו לו קישור';
     }
   }
   $('#g-next').addEventListener('click', function (e) {
@@ -690,7 +739,13 @@
   }
   $('#g-list').addEventListener('click', function (e) {
     var ev = cur(), b = e.target.closest('button,a'); if (!b || !ev) return;
-    if (b.hasAttribute('data-del')) {
+    if (b.hasAttribute('data-tie')) {
+      push([{ op: 'set', c: b.getAttribute('data-c'), f: { a: b.getAttribute('data-tie'), m: null } }]); used('suggest_yes');
+    } else if (b.hasAttribute('data-nope')) {
+      ev.nope = ev.nope || {}; ev.nope[b.getAttribute('data-c') + ':' + b.getAttribute('data-nope')] = 1; save(); drawGuests(); used('suggest_no');
+    } else if (b.hasAttribute('data-fold')) {
+      var fk = b.getAttribute('data-fold'); folded[fk] = !folded[fk]; drawGuests();
+    } else if (b.hasAttribute('data-del')) {
       var c = b.getAttribute('data-del');
       var del = view().g.filter(function (x) { return x.c === c; })[0];
       if (del && confirm('להסיר את ' + del.n + ' מהרשימה? ההסרה תהיה גם אצל בן או בת הזוג.')) push([{ op: 'del', c: c }]);
@@ -704,6 +759,15 @@
   });
 
   $('#g-list').addEventListener('change', function (e) {
+    var mk = e.target.closest('[data-mark]');
+    if (mk) {
+      var v = mk.value, code = mk.getAttribute('data-mark'); mk.blur();
+      if (!v) return;
+      if (v.slice(0, 2) === 'a:') push([{ op: 'set', c: code, f: { a: v.slice(2), m: null } }]);
+      else push([{ op: 'set', c: code, f: { m: v === 'x' ? null : { ok: +v.charAt(0), c: v.charAt(0) === '1' ? +v.slice(2) : v === '2' ? 1 : 0, t: Date.now() } } }]);
+      used('mark_answer');
+      return;
+    }
     var sel = e.target.closest('[data-sd]'); if (!sel) return;
     var c = sel.getAttribute('data-sd'), sd = +sel.value; sel.blur();
     push([{ op: 'set', c: c, f: { sd: sd } }]); used('side_set');
